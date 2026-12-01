@@ -217,7 +217,7 @@ You can also submit issues on the following pages:
 
 <p>
 QQ Group: 954299482<br>
-<img src="https://mrdoc.pro/media/public/mrdoc_qq_qrcode.png" width="50%">
+<img src="https://mrdoc.pro/media/public/mrdoc_qq_qrcode.jpg" width="50%">
 </p>
 
 ## Dependent
