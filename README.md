@@ -215,6 +215,11 @@ You can also submit issues on the following pages:
 - [https://gitee.com/zmister/MrDoc/issues](https://gitee.com/zmister/MrDoc/issues)
 - [https://github.com/zmister2016/MrDoc/issues](https://github.com/zmister2016/MrDoc/issues)
 
+<p>
+QQ Group: 954299482<br>
+<img src="https://mrdoc.pro/media/public/mrdoc_qq_qrcode.png" width="50%">
+</p>
+
 ## Dependent
 
 MrDoc is developed based on open source projects such as Python, Django, Layui, Vditor, Editor.md and ECharts. Thanks to all open source projects and contributors.

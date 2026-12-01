@@ -212,7 +212,10 @@ git clone https://gitee.com/zmister/mrdoc-install.git && cd mrdoc-install && chm
 <img src="https://mrdoc.pro/media/public/mrdoc_mp_qrcode.png" width="50%">
 </p>
 
-关注公众号回复「交流群」，可加入「MrDoc开源版用户交流群」
+<p>
+QQ群：954299482<br>
+<img src="https://mrdoc.pro/media/public/mrdoc_qq_qrcode.png" width="50%">
+</p>
 
 ## 依赖
 
