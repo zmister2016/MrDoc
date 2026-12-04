@@ -170,6 +170,13 @@ git clone https://gitee.com/zmister/mrdoc-install.git && cd mrdoc-install && chm
 
 如果有版本更新，直接在觅思文档项目目录下运行`docker-update.sh`脚本即可完成更新。
 
+## Weeny Cloud 一键部署
+
+[![Deploy MrDoc on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/mrdoc)
+
+在提供私有 HTTPS 地址的虚拟机上部署 MrDoc，持久化保存 SQLite 数据和上传的文件。
+管理员凭据的获取方式请参阅[部署指南](https://weeny.cloud/recipes/mrdoc)。
+
 ## Railway 一键部署
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/mrdoc)

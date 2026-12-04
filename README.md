@@ -168,6 +168,13 @@ git clone https://gitee.com/zmister/mrdoc-install.git && cd mrdoc-install && chm
 
 If a new version is available, simply run the `docker-update.sh` script in the MrDoc project directory to complete the update.
 
+## Weeny Cloud One-Click Deployment
+
+[![Deploy MrDoc on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/mrdoc)
+
+Runs MrDoc with persistent SQLite and uploads on a VM with a private HTTPS address.
+The [deployment guide](https://weeny.cloud/recipes/mrdoc) explains how to get the generated admin credentials.
+
 ## Railway One-Click Deployment
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/mrdoc)
