@@ -2102,8 +2102,21 @@ def get_pro_doc_tree(request):
     pro_id = request.POST.get('pro_id', None)
     is_page = request.POST.get('is_page', False)
     if pro_id:
-        if not check_user_project_writer_role(request.user.id,pro_id):
+        # 使用浏览权限校验，允许游客查看公开文集的文档树
+        if not check_user_project_view_role(request.user.id,pro_id):
             return JsonResponse({'status':False,'data':_('您没有权限查看该文集的文档树数据')})
+        # 访问码可见的文集中，非创建者、非协作者需校验访问码
+        project = Project.objects.filter(id=pro_id).first()
+        if project is None:
+            return JsonResponse({'status':False,'data':_('文集不存在')})
+        # 登录可见的文集，游客不可获取文档树
+        if project.role == 4 and not request.user.is_authenticated:
+            return JsonResponse({'status':False,'data':_('您没有权限查看该文集的文档树数据')})
+        if project.role == 3:
+            is_writer = request.user.is_authenticated and check_user_project_writer_role(request.user.id,pro_id)
+            viewcode = request.COOKIES.get('viewcode-{}'.format(project.id), 0)
+            if not is_writer and viewcode != project.role_value:
+                return JsonResponse({'status':False,'data':_('您没有权限查看该文集的文档树数据')})
         # 一次查询文集下的全部已发布文档，再在内存中构建不限层级的文档树
         doc_nodes = list(
             Doc.objects.filter(top_doc=pro_id, status=1).values(
