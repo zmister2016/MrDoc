@@ -1,6 +1,7 @@
 import json
 
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -99,6 +100,63 @@ class DocSortAuthTest(TestCase):
         self.assertTrue(resp.json().get('status'))
         self.my_doc.refresh_from_db()
         self.assertEqual(self.my_doc.sort, 10)
+
+
+class ImportLocalDocAuthTest(TestCase):
+    """本地文档导入接口的目标文集权限回归测试"""
+
+    def setUp(self):
+        self.api_client = APIClient()
+        self.attacker = User.objects.create_user('attacker', password='pwd')
+        self.victim = User.objects.create_user('victim', password='pwd')
+        self.colla = User.objects.create_user('colla', password='pwd')
+
+        self.pro_victim = Project.objects.create(name='victim-pro', intro='', create_user=self.victim)
+        self.pro_attacker = Project.objects.create(name='attacker-pro', intro='', create_user=self.attacker)
+        ProjectCollaborator.objects.create(project=self.pro_victim, user=self.colla, role=0)
+
+    def _import(self, project_id, name='Injected.md'):
+        return self.api_client.post(
+            '/api/import_local_doc/',
+            data={
+                'project': project_id,
+                'editor_mode': 1,
+                'local_doc': SimpleUploadedFile(name, b'# Injected', content_type='text/markdown'),
+            },
+            format='multipart',
+        )
+
+    def test_post_rejects_non_collaborator(self):
+        """非文集创建者/协作者导入必须被拒绝，且不产生文档"""
+        self.api_client.force_authenticate(self.attacker)
+        resp = self._import(self.pro_victim.id)
+        self.assertEqual(resp.json().get('code'), 2)
+        self.assertFalse(Doc.objects.filter(top_doc=self.pro_victim.id).exists())
+
+    def test_post_allows_project_owner(self):
+        """文集创建者可以正常导入"""
+        self.api_client.force_authenticate(self.victim)
+        resp = self._import(self.pro_victim.id)
+        self.assertEqual(resp.json().get('code'), 0)
+        self.assertTrue(
+            Doc.objects.filter(top_doc=self.pro_victim.id, create_user=self.victim).exists()
+        )
+
+    def test_post_allows_collaborator(self):
+        """协作者（role=0）可以正常导入"""
+        self.api_client.force_authenticate(self.colla)
+        resp = self._import(self.pro_victim.id)
+        self.assertEqual(resp.json().get('code'), 0)
+        self.assertTrue(
+            Doc.objects.filter(top_doc=self.pro_victim.id, create_user=self.colla).exists()
+        )
+
+    def test_post_rejects_nonexistent_project(self):
+        """不存在的文集同样拒绝，不创建无归属文档"""
+        self.api_client.force_authenticate(self.attacker)
+        resp = self._import(999999)
+        self.assertEqual(resp.json().get('code'), 2)
+        self.assertFalse(Doc.objects.filter(top_doc=999999).exists())
 
 
 class ProjectSpecifiedUsernameAuthTest(TestCase):

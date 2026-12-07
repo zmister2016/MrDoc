@@ -28,7 +28,7 @@ from app_doc.report_utils import *
 from app_admin.decorators import check_headers,allow_report_file
 from app_doc.import_utils import *
 from app_doc.views import get_pro_toc,html_filter,jsonXssFilter
-from app_doc.utils import parse_doc_sort_tree, check_user_can_sort_docs
+from app_doc.utils import parse_doc_sort_tree, check_user_can_sort_docs, check_user_project_writer_role
 from app_api.auth_app import AppAuth,AppMustAuth # 自定义认证
 import datetime
 import traceback
@@ -88,6 +88,9 @@ class ImportLocalDoc(APIView):
                 'data':_('必须选择文集')
             }
             return Response(resp)
+        # 验证用户为目标文集的创建者或协作者，避免向他人文集越权导入文档
+        if not check_user_project_writer_role(request.user.id, project):
+            return Response({'code': 2, 'data': _('无权操作')})
         if file is None:
             resp = {
                 'code':5,
