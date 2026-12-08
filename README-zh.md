@@ -176,6 +176,13 @@ git clone https://gitee.com/zmister/mrdoc-install.git && cd mrdoc-install && chm
 
 使用官方 `zmister/mrdoc` 镜像部署，SQLite 数据库、附件、备份和搜索索引保存在 `/data` 持久化卷中。每次部署都会自动生成 Django 密钥和管理员密码（服务变量 `DJANGO_SUPERUSER_PASSWORD`，用户名 `admin`），并默认关闭开放注册。
 
+## Weeny Cloud 一键部署
+
+[![Deploy MrDoc on Weeny Cloud](.github/assets/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/mrdoc)
+
+在提供私有 HTTPS 地址的虚拟机上部署 MrDoc，持久化保存 SQLite 数据和上传的文件。
+管理员凭据的获取方式请参阅[部署指南](https://weeny.cloud/recipes/mrdoc)。
+
 ## Windows 部署面板
 
 没有 Linux 服务器、没有专门的技术人员，也可以在 Windows 上搭建自己的 MrDoc AI知识库。
