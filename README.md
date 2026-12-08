@@ -176,7 +176,7 @@ Deploys the official `zmister/mrdoc` image with SQLite, uploads, backups and the
 
 ## Weeny Cloud One-Click Deployment
 
-[![Deploy MrDoc on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/mrdoc)
+[![Deploy MrDoc on Weeny Cloud](.github/assets/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/mrdoc)
 
 Runs MrDoc with persistent SQLite and uploads on a VM with a private HTTPS address.
 The [deployment guide](https://weeny.cloud/recipes/mrdoc) explains how to get the generated admin credentials.
