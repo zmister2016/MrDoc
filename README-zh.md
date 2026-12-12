@@ -124,6 +124,8 @@ MrDoc 适用于个人、团队和组织的知识管理与文档协作场景，�
 | AI 写作  | 支持 AI 文档写作、续写及文本润色            |
 | AI 接口  | 支持通过 Token API 接入 AI 能力及第三方应用 |
 
+**内置 RAG 智能问答是 MrDoc 的基础能力，开源版与专业版均支持，无需额外外挂 AI 知识库。**
+
 ### 阅读与发布
 
 | 能力   | 详情                              |
@@ -151,11 +153,13 @@ MrDoc 适用于个人、团队和组织的知识管理与文档协作场景，�
 
 完整更新记录详见：[CHANGES.md](./CHANGES.md)
 
-## 演示站点
-
-开源版：[http://demo.mrdoc.pro](http://demo.mrdoc.pro)  专业版：[https://mrdoc.pro](https://mrdoc.pro)
+除此之外，专业版在此基础上还支持附件预览、思维导图 / Office 文档 / 手绘图 / Drawio 图表等更多文档类型、品牌信息自定义，以及企业微信、钉钉、OIDC、LDAP 第三方登录对接、OnlyOffice 在线 Office 对接、第三方存储接入和更细粒度的权限控制（详见 [开源版与专业版对比](https://mrdoc.pro/doc/3441/)）。
 
 开源版与专业版对比 - [https://mrdoc.pro/doc/3441/](https://mrdoc.pro/doc/3441/)
+
+## 演示站点
+
+开源版：[https://demo.mrdoc.pro](https://demo.mrdoc.pro)  专业版：[https://mrdoc.pro](https://mrdoc.pro)
 
 用户名：test1  密码：123456
 

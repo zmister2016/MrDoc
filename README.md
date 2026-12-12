@@ -2,7 +2,7 @@
 
 <p align="center">An open-source knowledge base system for individuals and small to medium-sized teams, supporting self-hosting, team collaboration, documentation publishing, and AI-powered knowledge base Q&A.</p>
 
-<p align="center">An open-source knowledge base system that enables privat
+<p align="center">
 <a href="./README-zh.md">中文介绍</a> |
 <a href="./README.md">English Description</a> 
 </p>
@@ -44,6 +44,8 @@ Knowledge Creation → Document Accumulation → Knowledge Organization → AI A
 You can think of MrDoc as "Confluence without the per-seat billing, running from a single docker compose command" — one container, one mounted data directory, unlimited accounts on a one-time professional license.
 
 Everything you write can also become the knowledge source for your AI: retrieval and generation both run on your own infrastructure, with no data leaving your network.
+
+A single MrDoc instance serves both roles: an internal knowledge base for your team and a public-facing product documentation site or help center published from the same documents — no second system required.
 
 Supports Web, browser extensions, desktop client, mobile client and Obsidian sync plugin, and can be used for personal knowledge bases, team knowledge bases, product documentation and other scenarios.
 
@@ -122,6 +124,8 @@ MrDoc is designed for knowledge management and document collaboration scenarios 
 | AI Writing | Supports AI document writing, continuation and text polishing |
 | AI API | Supports accessing AI capabilities and third-party applications through Token API |
 
+**Built-in RAG knowledge base Q&A is a core capability of MrDoc, available in both the Open Source Edition and the Professional Edition — no separate AI knowledge base add-on is required.**
+
 ### Reading & Publishing
 
 | Capability | Details |
@@ -149,9 +153,11 @@ MrDoc is designed for knowledge management and document collaboration scenarios 
 
 For the complete update record, see: [CHANGES.md](./CHANGES.md)
 
+Beyond the above, the Professional Edition also adds attachment preview; more document types (mind maps, Office documents, hand-drawn diagrams, Draw.io charts, hyperlinks and shortcuts); custom branding; third-party login integration with WeCom (Enterprise WeChat), DingTalk, OIDC and LDAP; OnlyOffice online Office integration; third-party storage integration; and finer-grained permission control (see [Open Source vs Professional Edition](https://mrdoc.pro/doc/3441/)).
+
 ## Example Site
 
-Open Source Edition: [https://demo.mrdoc.io](http://demo.mrdoc.io)　Professional Edition: [https://pro.mrdoc.io](https://pro.mrdoc.io)
+Open Source Edition: [https://demo.mrdoc.io](https://demo.mrdoc.io)　Professional Edition: [https://pro.mrdoc.io](https://pro.mrdoc.io)
 
 Comparison between the Open Source Edition and the Professional Edition - [https://mrdoc.io/doc/362/](https://mrdoc.io/doc/362/)
 
