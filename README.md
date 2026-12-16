@@ -180,6 +180,12 @@ If a new version is available, simply run the `docker-update.sh` script in the M
 
 Deploys the official `zmister/mrdoc` image with SQLite, uploads, backups and the search index on a persistent `/data` volume. The Django secret key and the admin password (service variable `DJANGO_SUPERUSER_PASSWORD`, username `admin`) are generated per deployment, and open registration is switched off.
 
+## Simafri Managed VPS Deployment
+
+[![Self-host on Simafri](https://www.simafri.com/assets/img/self-host-on-simafri.svg)](https://www.simafri.com/en/guides/self-host-mrdoc/)
+
+A step-by-step guide for a managed VPS, with the official `zmister/mrdoc` image and the code pinned to a release tag in Docker Compose: the administrator created and open registration switched off before the site is exposed, `[csrf_origin]` set for HTTPS behind Caddy, backups of `config/db.sqlite3`, `config/secret.ini` and `media`, and updates by tag.
+
 ## Windows Deployment Panel
 
 Even without a Linux server or dedicated technical staff, you can still build your own MrDoc AI knowledge base on Windows.
