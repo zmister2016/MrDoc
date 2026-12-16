@@ -3043,7 +3043,7 @@ def tag_docs(request,tag_id):
                 # 获取有权限的文档
                 colla_list = [i.project.id for i in ProjectCollaborator.objects.filter(user=request.user)]  # 用户的协作文集
                 open_list = [i.id for i in Project.objects.filter(
-                    Q(role=0) | Q(create_user=tag.create_user)
+                    Q(role=0, create_user=tag.create_user)
                 )]  # 公开文集
 
                 view_list = list(set(open_list).union(set(colla_list)))  # 合并上述两个文集ID列表
@@ -3187,8 +3187,18 @@ def tag_doc(request,tag_id,doc_id):
             try:
                 # 获取标签信息
                 tag = Tag.objects.get(id=int(tag_id))
+                # 获取访问者可浏览的文集
+                if request.user.is_authenticated:
+                    if request.user == tag.create_user:
+                        view_list = [i.id for i in Project.objects.filter(create_user=request.user)]
+                    else:
+                        colla_list = [i.project.id for i in ProjectCollaborator.objects.filter(user=request.user)]
+                        open_list = [i.id for i in Project.objects.filter(role=0, create_user=tag.create_user)]
+                        view_list = list(set(open_list).union(set(colla_list)))
+                else:
+                    view_list = [i.id for i in Project.objects.filter(role=0, create_user=tag.create_user)]
                 # 获取标签文档信息
-                docs = DocTag.objects.filter(tag=tag)
+                docs = DocTag.objects.filter(tag=tag, doc__status=1, doc__top_doc__in=view_list)
                 # 获取文档的标签
                 doc_tags = DocTag.objects.filter(doc=doc)
             except ObjectDoesNotExist:
