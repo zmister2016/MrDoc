@@ -1290,20 +1290,23 @@ def del_doc(request):
                 else:
                     return JsonResponse({'status': False, 'data': _('非法请求')})
             elif range == 'multi':
-                docs = doc_id.split(",")
+                docs = [i.strip() for i in doc_id.split(",") if i.strip()]
                 try:
-                    # 管理员无需验证权限
+                    # 管理员无需验证权限，其他用户仅限自己创建的文档
                     if request.user.is_superuser:
-                        Doc.objects.filter(id__in=docs).update(status=3,modify_time=datetime.datetime.now())
+                        target_docs = Doc.objects.filter(id__in=docs)
                     else:
-                        Doc.objects.filter(id__in=docs,create_user=request.user).update(status=3,modify_time=datetime.datetime.now())
-                    # 递归获取其全部下级文档（不限层级），统一修改状态为删除
-                    children_ids = get_doc_children_ids(docs)
-                    if children_ids:
-                        Doc.objects.filter(id__in=children_ids).update(status=3,modify_time=datetime.datetime.now())
-                    for id in docs:
-                        # AI知识库同步删除切片
-                        ai_del_doc(id)
+                        target_docs = Doc.objects.filter(id__in=docs, create_user=request.user)
+                    target_ids = list(target_docs.values_list('id', flat=True))
+                    if target_ids:
+                        Doc.objects.filter(id__in=target_ids).update(status=3, modify_time=datetime.datetime.now())
+                        # 仅对有权限删除的文档，递归获取其全部下级文档（不限层级），统一修改状态为删除
+                        children_ids = get_doc_children_ids(target_ids)
+                        if children_ids:
+                            Doc.objects.filter(id__in=children_ids).update(status=3, modify_time=datetime.datetime.now())
+                        for target_id in target_ids:
+                            # AI知识库同步删除切片
+                            ai_del_doc(target_id)
                     return JsonResponse({'status': True, 'data': _('删除完成')})
                 except:
                     return JsonResponse({'status': False, 'data': _('非法请求')})
