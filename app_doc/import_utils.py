@@ -355,8 +355,6 @@ class ImportDocxAsProject:
             os.remove(self.docx_file_path)
             return {'status': True, 'data': _('文集和文档导入成功'),'pid':project.id}
         except Exception as e:
-            import logging
-            logger = logging.getLogger(__name__)
             logger.exception(f"导入Word为文集异常: {e}")
             if os.path.exists(self.docx_file_path):
                 os.remove(self.docx_file_path)

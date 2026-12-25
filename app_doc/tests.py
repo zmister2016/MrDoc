@@ -1,8 +1,10 @@
 import base64
+import io
 import json
 import os
 import shutil
 import tempfile
+import zipfile
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -886,3 +888,38 @@ class ReportPDFExportSecurityTest(TestCase):
         report_folder = os.path.join(media_root, 'report_pdf')
         self.assertEqual([n for n in os.listdir(report_folder) if n.endswith('.html')], [])
         self.assertEqual(len([n for n in os.listdir(report_folder) if n.endswith('.pdf')]), 1)
+
+
+class ImportWordProjectTest(TestCase):
+    """导入Word文档为文集：包含外部媒体引用的文档要给出拒绝提示，而不是抛出500"""
+
+    def setUp(self):
+        self.user = User.objects.create_user('word-user', password='pwd')
+        self.client.force_login(self.user)
+
+    def test_docx_with_external_image_is_rejected(self):
+        rels = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" TargetMode="External" Target="http://example.com/a.png" '
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"/>'
+            '</Relationships>'
+        )
+        docx = io.BytesIO()
+        with zipfile.ZipFile(docx, 'w') as docx_zip:
+            docx_zip.writestr('word/_rels/document.xml.rels', rels)
+
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root, True)
+        with override_settings(MEDIA_ROOT=media_root):
+            resp = self.client.post('/import/word/project/', {
+                'docx': SimpleUploadedFile('external.docx', docx.getvalue()),
+            })
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(resp.json()['status'])
+        self.assertIn('外部资源引用', resp.json()['data'])
+        self.assertFalse(Project.objects.filter(name='external').exists())
+        # 被拒绝的临时文件不能残留
+        leftovers = [n for _, _, files in os.walk(media_root) for n in files]
+        self.assertEqual(leftovers, [])
