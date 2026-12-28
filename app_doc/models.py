@@ -1,3 +1,6 @@
+import re
+
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
@@ -154,6 +157,22 @@ class DocShare(models.Model):
         verbose_name = _('文档分享')
         verbose_name_plural = verbose_name
 
+# 标签名最大长度，与 Tag.name 的 max_length 保持一致
+TAG_NAME_MAX_LENGTH = 10
+# 标签名禁止出现的字符：HTML/JS 引号与尖括号，以及 ASCII 控制字符
+TAG_NAME_FORBIDDEN = re.compile(r'[<>"\'\x00-\x1f\x7f]')
+
+
+# 清洗并校验标签名，合法返回清洗后的名称，非法返回 None
+def normalize_tag_name(name):
+    name = (name or '').strip()
+    if not name or len(name) > TAG_NAME_MAX_LENGTH:
+        return None
+    if TAG_NAME_FORBIDDEN.search(name):
+        return None
+    return name
+
+
 # 标签模板
 class Tag(models.Model):
     name = models.CharField(verbose_name=_('标签名'),max_length=10)
@@ -161,6 +180,10 @@ class Tag(models.Model):
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        if normalize_tag_name(self.name) is None:
+            raise ValidationError({'name': _('标签名无效')})
 
     class Meta:
         verbose_name = _('标签')

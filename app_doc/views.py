@@ -9,7 +9,7 @@ from django.views.decorators.http import require_http_methods,require_GET,requir
 from django.core.paginator import Paginator,PageNotAnInteger,EmptyPage,InvalidPage # 后端分页
 from django.core.exceptions import PermissionDenied,ObjectDoesNotExist
 from django.core.serializers import serialize
-from app_doc.models import Project,Doc,DocTemp
+from app_doc.models import Project,Doc,DocTemp,Tag,DocTag,normalize_tag_name
 from app_ai.utils import ai_sync_doc,ai_del_doc # AI知识库同步
 from django.contrib.auth.models import User
 from rest_framework.views import APIView # 视图
@@ -1088,9 +1088,13 @@ def create_doc(request):
                             )
                             # 设置文档标签
                             for t in doc_tags.split(","):
-                                if t != '':
-                                    tag = Tag.objects.get_or_create(name=t,create_user=request.user)
-                                    DocTag.objects.get_or_create(tag=tag[0],doc=doc)
+                                tag_name = normalize_tag_name(t)
+                                if tag_name is None:
+                                    if t.strip():
+                                        logger.warning(f"忽略非法标签名: {t!r}")
+                                    continue
+                                tag = Tag.objects.get_or_create(name=tag_name,create_user=request.user)
+                                DocTag.objects.get_or_create(tag=tag[0],doc=doc)
                             # AI知识库同步索引
                             ai_sync_doc(doc)
 
@@ -1221,13 +1225,21 @@ def modify_doc(request,doc_id):
                                 show_children = show_children
                             )
                             # 更新文档标签
-                            doc_tag_list = doc_tags.split(",") if doc_tags != "" else []
-                            # print(doc_tags,doc_tag_list)
+                            raw_tag_list = [t for t in doc_tags.split(",") if t.strip()] if doc_tags != "" else []
                             # 如果没有设置标签，则删除此文档的所有标签
-                            if len(doc_tag_list) == 0:
+                            if len(raw_tag_list) == 0:
                                 DocTag.objects.filter(doc=doc).delete()
                             else:
                                 current_doc_tags = [i.tag.name for i in DocTag.objects.filter(doc=doc)] # 获取当前文档的标签
+                                # 文档已挂载的旧标签原样保留，只对新增标签做名称校验
+                                doc_tag_list = []
+                                for t in raw_tag_list:
+                                    tag_name = t if t in current_doc_tags else normalize_tag_name(t)
+                                    if tag_name is None:
+                                        logger.warning(f"忽略非法标签名: {t!r}")
+                                        continue
+                                    if tag_name not in doc_tag_list:
+                                        doc_tag_list.append(tag_name)
                                 # 遍历当前文档标签，如果不在新的标签列表，则删除
                                 for tag in current_doc_tags:
                                     if tag not in doc_tag_list:
@@ -3022,10 +3034,10 @@ def manage_doc_tag(request):
         types = request.POST.get('types', None)  # 请求类型，0表示创建标签，1表示修改标签，2表示删除标签，3表示获取标签
         # 创建标签
         if int(types) == 0:
-            tag_name = request.POST.get('tag_name', '')
-            if tag_name != '':
+            tag_name = normalize_tag_name(request.POST.get('tag_name', ''))
+            if tag_name is not None:
                 Tag.objects.create(
-                    user=request.user,
+                    create_user=request.user,
                     name=tag_name
                 )
                 return JsonResponse({'status': True, 'data': 'ok'})
@@ -3034,8 +3046,8 @@ def manage_doc_tag(request):
         # 修改标签
         elif int(types) == 1:
             try:
-                tag_name = request.POST.get('tag_name', '')
-                if tag_name != "":
+                tag_name = normalize_tag_name(request.POST.get('tag_name', ''))
+                if tag_name is not None:
                     tag_id = request.POST.get('tag_id', '')
                     if tag_id != "":
                         print(tag_id,tag_name)

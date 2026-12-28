@@ -316,6 +316,87 @@ class TagDocRole4AuthTest(TestCase):
         self.assertContains(resp, 'login-only-secret')
 
 
+class TagPageXssTest(TestCase):
+    """标签关系页标签名/文档标题存储型XSS回归测试"""
+
+    PAYLOAD = '</script><img src=x onerror=alert(1)>'
+
+    def setUp(self):
+        self.attacker = User.objects.create_user('attacker', password='pwd')
+        self.project = Project.objects.create(
+            name='xss-pro', intro='', create_user=self.attacker, role=0,
+        )
+        self.bad_tag = Tag.objects.create(name=self.PAYLOAD, create_user=self.attacker)
+        self.other_tag = Tag.objects.create(name='other', create_user=self.attacker)
+        self.doc = Doc.objects.create(
+            name='plain-doc', top_doc=self.project.id, create_user=self.attacker,
+            status=1, content='body', pre_content='body',
+        )
+        DocTag.objects.create(tag=self.bad_tag, doc=self.doc)
+        DocTag.objects.create(tag=self.other_tag, doc=self.doc)
+
+    def test_tag_page_does_not_emit_raw_tag_name(self):
+        """标签名中的HTML不会原样输出到页面"""
+        resp = self.client.get(f'/tag_docs/{self.bad_tag.id}/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, self.PAYLOAD)
+        # 原始名字仍保留在JSON数据块中，只是被转义
+        self.assertContains(resp, r'\u003C/script\u003E')
+
+    def test_tag_page_escapes_doc_title_in_links(self):
+        """文档标题（tag_links_list）中的HTML不会原样输出到页面"""
+        bad_doc = Doc.objects.create(
+            name=self.PAYLOAD, top_doc=self.project.id, create_user=self.attacker,
+            status=1, content='body', pre_content='body',
+        )
+        DocTag.objects.create(tag=self.bad_tag, doc=bad_doc)
+        DocTag.objects.create(tag=self.other_tag, doc=bad_doc)
+        resp = self.client.get(f'/tag_docs/{self.bad_tag.id}/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, self.PAYLOAD)
+
+    def test_create_doc_skips_invalid_tag(self):
+        """创建文档时跳过含HTML字符的标签名，合法标签正常保存"""
+        self.client.force_login(self.attacker)
+        resp = self.client.post('/create_doc/', {
+            'project': self.project.id, 'doc_name': 'new-doc',
+            'content': 'body', 'pre_content': 'body',
+            'doc_tag': f'{self.PAYLOAD},normal',
+        })
+        self.assertTrue(resp.json().get('status'))
+        # 仅剩setUp中直接入库的脏标签，未新增含HTML字符的标签
+        self.assertEqual(Tag.objects.filter(name__contains='<').count(), 1)
+        self.assertTrue(Tag.objects.filter(name='normal', create_user=self.attacker).exists())
+
+    def test_modify_doc_keeps_legacy_invalid_tag(self):
+        """修改文档时保留已挂载的旧标签（即使原名不合法），仅拦截新增的非法标签"""
+        self.client.force_login(self.attacker)
+        resp = self.client.post(f'/modify_doc/{self.doc.id}/', {
+            'doc_id': self.doc.id, 'project': self.project.id, 'doc_name': 'plain-doc',
+            'content': 'body', 'pre_content': 'body',
+            'doc_tag': f'{self.PAYLOAD},other,{self.PAYLOAD}',
+        })
+        self.assertTrue(resp.json().get('status'))
+        names = set(DocTag.objects.filter(doc=self.doc).values_list('tag__name', flat=True))
+        self.assertEqual(names, {self.PAYLOAD, 'other'})
+        self.assertEqual(Tag.objects.filter(name__contains='<').count(), 1)
+
+    def test_manage_doc_tag_validate(self):
+        """标签管理接口创建/改名均校验标签名"""
+        self.client.force_login(self.attacker)
+        resp = self.client.post('/manage_doc_tag/', {'types': 0, 'tag_name': '新标签'})
+        self.assertTrue(resp.json().get('status'))
+        self.assertTrue(Tag.objects.filter(name='新标签', create_user=self.attacker).exists())
+        resp = self.client.post('/manage_doc_tag/', {'types': 0, 'tag_name': self.PAYLOAD})
+        self.assertFalse(resp.json().get('status'))
+        resp = self.client.post('/manage_doc_tag/', {
+            'types': 1, 'tag_id': self.other_tag.id, 'tag_name': self.PAYLOAD,
+        })
+        self.assertFalse(resp.json().get('status'))
+        self.other_tag.refresh_from_db()
+        self.assertEqual(self.other_tag.name, 'other')
+
+
 class SearchStatusFilterTest(TestCase):
     """全局搜索与文集内搜索仅返回已发布文档的回归测试"""
 

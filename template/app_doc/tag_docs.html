@@ -68,21 +68,24 @@
 </script>
 
 <!-- 渲染标签关系图 -->
+{{ tag_cate|json_script:"tag-cate-data" }}
+{{ tag_nodes_list|json_script:"tag-nodes-data" }}
+{{ tag_links_list|json_script:"tag-links-data" }}
+{{ tag.name|json_script:"tag-name-data" }}
 <script type="text/javascript">
+    var tagName = JSON.parse(document.getElementById('tag-name-data').textContent);
+    var tagCate = JSON.parse(document.getElementById('tag-cate-data').textContent);
+    var tagNodes = JSON.parse(document.getElementById('tag-nodes-data').textContent);
+    var tagLinks = JSON.parse(document.getElementById('tag-links-data').textContent);
     // 基于准备好的dom，初始化echarts实例
     var tagChart = echarts.init(document.getElementById('tag-relation-chart'),null,{renderer: 'svg'});
     // 指定图表的配置项和数据
     var option = {
-        // title: {
-        //     text: "标签：{{tag.name}} 文档关系网络图",
-        //     top: "top",
-        //     left: "left"
-        // },
         tooltip: {},
         animationDuration: 3000,
         animationEasingUpdate: 'quinticInOut',
         series: [{
-            name: '{{tag.name}}',
+            name: tagName,
             type: 'graph',
             layout: 'circular',
 
@@ -95,11 +98,11 @@
                 right: 10,
                 top: 20,
                 bottom: 20,
-                data:{{ tag_cate | safe }},
+                data: tagCate,
             },
-            data:{{ tag_nodes_list | safe }},
-            links:{{ tag_links_list |safe }},
-            categories: {{ tag_cate | safe }},
+            data: tagNodes,
+            links: tagLinks,
+            categories: tagCate,
             focusNodeAdjacency: true, // 突出显示节点以及节点的边和邻接节点
             roam: true, // 开启鼠标缩放和平移漫游
             label: {
@@ -134,7 +137,7 @@
     tagChart.on('click', function (params) {
         console.log(params)
         if (params.dataType == 'node') {
-            if (params.name != "{{tag.name}}") {
+            if (params.name != tagName) {
                 window.location = "/tag_docs/" + params.data.id +'/';
             }
         }else if(params.dataType == 'edge'){
