@@ -180,6 +180,12 @@ git clone https://gitee.com/zmister/mrdoc-install.git && cd mrdoc-install && chm
 
 使用官方 `zmister/mrdoc` 镜像部署，SQLite 数据库、附件、备份和搜索索引保存在 `/data` 持久化卷中。每次部署都会自动生成 Django 密钥和管理员密码（服务变量 `DJANGO_SUPERUSER_PASSWORD`，用户名 `admin`），并默认关闭开放注册。
 
+## Simafri 托管 VPS 部署
+
+[![Self-host on Simafri](https://www.simafri.com/assets/img/self-host-on-simafri.svg)](https://www.simafri.com/en/guides/self-host-mrdoc/)
+
+在托管 VPS 上部署的分步指南（英文）：使用官方 `zmister/mrdoc` 镜像和固定到发布标签的代码，通过 Docker Compose 运行；在站点对外开放前创建管理员并关闭开放注册，为 Caddy 反向代理下的 HTTPS 配置 `[csrf_origin]`，并包含 `config/db.sqlite3`、`config/secret.ini` 和 `media` 的备份，以及按标签升级。
+
 ## Windows 部署面板
 
 没有 Linux 服务器、没有专门的技术人员，也可以在 Windows 上搭建自己的 MrDoc AI知识库。
